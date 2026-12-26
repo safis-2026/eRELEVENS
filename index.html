@@ -386,6 +386,7 @@ $('fv').addEventListener('click',e=>{
 });
 // lesen semasa = rekod pembaharuan terkini (jika tiada, maklumat vesel)
 function lesenKini(x){
+  if(x.ikutTahun)return x;
   const p=sejarahVesel(x.id)[0];
   const r=p?{...x,daerah:p.daerah,pangkalan:p.pangkalan,zon:p.zon,peralatan:p.peralatan,tarikhTamat:p.tarikhTamat}:{...x};
   if(!['Digantung','Dibatalkan'].includes(r.statusLesen)&&r.tarikhTamat)r.statusLesen=r.tarikhTamat<hari(0)?'Tamat Tempoh':'Aktif';
@@ -496,7 +497,17 @@ function jadualAudit(){
 const skop=()=>['Admin','Pegawai Perikanan Negeri'].includes(D.peranan)?'semua':D.peranan==='Pegawai Perikanan Wilayah'?'wilayah':'daerah';
 function tapisDash(){
   const k=skop(),sw=$('dw'),sd=$('dd');
-  const s=D.senarai||[],v=(D.vesel||[]).map(lesenKini);
+  const thn=$('dth').value;
+  // ambil daerah, zon dan peralatan daripada rekod pembaharuan yang sah pada tahun dipilih
+  const ikut=(r,sejarah,kunci,m,t,medan)=>{
+    if(!thn)return r;
+    const p=(sejarah||[]).filter(x=>x[kunci]===r.id&&String(x[m]).slice(0,4)<=thn&&String(x[t]).slice(0,4)>=thn).sort((a,b)=>(b[t]+b.masa).localeCompare(a[t]+a.masa))[0];
+    const o={...r,ikutTahun:true};
+    if(p)medan.forEach(k=>o[k]=p[k]);
+    return o;
+  };
+  const s=(D.senarai||[]).map(r=>ikut(r,D.pembaharuanKad,'nelayanId','mula','tamat',['daerah','pangkalan']));
+  const v=(D.vesel||[]).map(lesenKini).map(r=>ikut(r,D.pembaharuan,'veselId','tarikhMula','tarikhTamat',['daerah','pangkalan','zon','peralatan']));
   const w=k==='semua'?sw.value:(D.wilayah||'');
   sw.innerHTML=(k==='semua'?'<option value="">Keseluruhan</option>':'')+(k==='semua'?['Satu','Dua','Tiga']:[w]).map(x=>`<option value="${esc(x)}">${esc(x||'-')}</option>`).join('');
   sw.value=w;sw.disabled=k!=='semua';
