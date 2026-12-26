@@ -147,6 +147,19 @@ nav svg{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;strok
   .kad-belakang #qr img,.kad-belakang #qr canvas{width:12mm;height:12mm}
   @page{size:A4;margin:14mm}
 }
+#lap{display:grid;gap:16px}#lap .panel,#lap .grid,#lap .grid-carta{margin:0}
+.trend{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.trend button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:6px 2px;font-size:.75rem;background:#fff;color:var(--n);border:1px solid transparent}
+.trend button.pilih,.trend button:hover{border-color:#c89211;background:#fbf7ec}
+.trend span{display:flex;align-items:flex-end;gap:2px;height:130px}.trend i{display:block;width:9px;min-height:2px;border-radius:4px 4px 0 0;background:#c89211}.trend i.t{background:#e76f51}
+@media print{
+  body.cetak-laporan #app main section#v11{display:block!important}
+  body.cetak-laporan #app main section#v2,body.cetak-laporan .tapis-lap,body.cetak-laporan #v11>h2{display:none!important}
+  body.cetak-laporan *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.cetak-laporan #lap{display:block}body.cetak-laporan #lap>*{margin-bottom:12px}
+  body.cetak-laporan .panel,body.cetak-laporan .hero{break-inside:avoid;box-shadow:none}
+}
+table.kk td,table.kk th{padding:4px 6px;font-size:.82rem;white-space:nowrap}table.kk .graf{width:45%}
 </style></head><body>
 <header>
   <div class="hdr-kiri">
@@ -192,6 +205,7 @@ nav svg{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;strok
     <button data-tab="v9" onclick="tab('v9')">Daerah &amp; Pangkalan</button>
     <button data-tab="v10" onclick="tab('v10')">Jejak Audit</button>
   </div>
+  <button data-tab="v11" onclick="tab('v11')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 18v-4M13 18v-7M17 18v-2"/></svg><span>Laporan</span></button>
   <button data-tab="v5" onclick="tab('v5')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg><span>Akaun saya</span></button>
   <button class="keluar" onclick="logKeluar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H9"/></svg><span>Log keluar</span></button>
 </nav>
@@ -273,6 +287,7 @@ nav svg{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;strok
 <section id="v6"><h2>Senarai pengguna</h2><div class="panel"><div class="bar"><input id="qp" placeholder="Cari nama, ID, jawatan, email atau daerah" oninput="jadualPengguna()"><button type="button" onclick="kosongPengguna();tab('v4')" style="white-space:nowrap">+ Daftar pengguna</button></div><div class="wrap"><table id="tp"></table></div></div></section>
 <section id="v9"><h2>Daerah &amp; Pangkalan</h2><form class="panel borang" onsubmit="simpanLokasiUI(event)"><label>Daerah<input name="daerah" required list="dl-daerah"></label><datalist id="dl-daerah"></datalist><label>Pangkalan<input name="pangkalan" required></label><button>Tambah</button></form><div class="panel wrap"><table id="tl"></table></div></section>
 <section id="v10"><h2>Jejak Audit</h2><div class="panel"><div class="bar"><input id="qa" placeholder="Cari pengguna, tindakan, rekod atau tarikh" oninput="jadualAudit()"><button type="button" onclick="muatAudit()">Muat semula</button></div><small>500 tindakan terkini</small><div class="wrap"><table id="ta"></table></div></div></section>
+<section id="v11"><h2>Laporan</h2><div class="panel bar tapis-lap" style="flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:120px">Jenis<select id="lj" onchange="pilihBulan=null;lukisLaporan()"><option value="bulan">Bulanan</option><option value="tahun">Tahunan</option></select></label><label style="flex:1;min-width:120px">Bulan<select id="lb" onchange="pilihBulan=null;lukisLaporan()"></select></label><label style="flex:1;min-width:120px">Tahun<select id="lt" onchange="pilihBulan=null;lukisLaporan()"></select></label><label style="flex:1;min-width:120px">Wilayah<select id="lw" onchange="pilihBulan=null;lukisLaporan()"></select></label><label style="flex:1;min-width:120px">Daerah<select id="ld" onchange="pilihBulan=null;lukisLaporan()"></select></label><button type="button" onclick="cetakLaporan()">🖨️ Cetak / PDF</button></div><div id="lap"></div></section>
 <section id="v5"><h2>Akaun saya</h2><form class="panel borang" onsubmit="tukar(event)"><label>Kata laluan semasa<input name="lama" type="password" required></label><label>Kata laluan baharu (min. 10)<input name="baru" type="password" minlength="10" required></label><button>Tukar kata laluan</button></form></section>
 </main></div>
 <dialog id="dlg"><form method="dialog"><p id="dt"></p><input id="di"><p><button value="ok">OK</button><button value="batal" id="db" formnovalidate>Batal</button></p></form></dialog>
@@ -541,6 +556,80 @@ function tapisDash(){
   const sah=senarai=>!tahun||senarai.some(([m,t])=>(m||t)&&String(m||t).slice(0,4)<=tahun&&String(t||m).slice(0,4)>=tahun);
   lukisDash(s.filter(r=>pilih(r)&&sah(tn(r))),v.filter(r=>pilih(r)&&sah(tv(r))));
 }
+const BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+let pilihBulan=null;
+function sediaLaporan(){
+  if(!$('lt').options.length){
+    const y=new Date().getFullYear();
+    $('lt').innerHTML=[...Array(8)].map((_,i)=>`<option>${y+1-i}</option>`).join('');
+    $('lt').value=y;
+    $('lb').innerHTML=BULAN.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');
+    $('lb').value=new Date().getMonth()+1;
+  }
+  const isi=(el,medan)=>{const kini=el.value;el.innerHTML='<option value="">Keseluruhan</option>'+[...new Set((D.vesel||[]).map(v=>v[medan]).filter(Boolean))].sort().map(x=>`<option>${esc(x)}</option>`).join('');el.value=kini};
+  isi($('lw'),'wilayah');isi($('ld'),'daerah');
+  pilihBulan=null;
+  lukisLaporan();
+}
+// had bawah setiap kumpulan kuasa kuda (k.k)
+const KUMPULAN_KK={'Enjin Dalam':[0,5,10,20,40,60,100,150,250,300,350],'Enjin Sangkut':[0,5,10,20,40,60,100],'Enjin Pam':[0,5,10,20]};
+function jadualKK(jenis,vesel){
+  const had=KUMPULAN_KK[jenis],akhir=had.length-1;
+  const label=had.map((a,i)=>i===akhir?`${a} ke atas`:`${a}-${[5,9].includes(had[i+1])?had[i+1]:had[i+1]-1} k.k`);
+  const kira=had.map(()=>0);
+  let tiada=0;
+  const L=vesel.filter(v=>v.jenisEnjin===jenis);
+  L.forEach(v=>{
+    const k=parseFloat(String(v.kuasaKuda||'').replace(',','.'));
+    if(isNaN(k)||k<0){tiada++;return}
+    let i=akhir;while(k<had[i])i--;
+    kira[i]++;
+  });
+  const baris=label.map((l,i)=>[l,kira[i]]);
+  if(jenis==='Enjin Pam'&&!kira[akhir])baris.pop();
+  if(tiada)baris.push(['Tidak dinyatakan',tiada]);
+  const maks=Math.max(1,...baris.map(b=>b[1]));
+  return `<div class="panel"><div class="carta-hdr"><h2>${jenis}: Kuasa Kuda</h2><span>${L.length} vesel</span></div><table class="kk"><tr><th>Kumpulan</th><th>Graf</th><th>Bil.</th><th>%</th></tr>${baris.map(([l,n])=>`<tr><td>${l}</td><td class="graf"><div class="bar-track"><div class="bar-fill" style="width:${n/maks*100}%;background:#0f6e7a"></div></div></td><td><b>${n}</b></td><td>${L.length?Math.round(n/L.length*100):0}%</td></tr>`).join('')}<tr><td><b>Jumlah</b></td><td></td><td><b>${L.length}</b></td><td></td></tr></table></div>`;
+}
+function lukisLaporan(){
+  const tahunan=$('lj').value==='tahun',y=$('lt').value,bl=String($('lb').value).padStart(2,'0');
+  $('lb').parentNode.hidden=tahunan;
+  const awalan=tahunan?y:`${y}-${bl}`,n=awalan.length;
+  const tajuk=tahunan?`Tahun ${y}`:`${BULAN[bl-1]} ${y}`;
+  const vesel=(D.vesel||[]).filter(v=>(!$('lw').value||v.wilayah===$('lw').value)&&(!$('ld').value||v.daerah===$('ld').value));
+  const semua=vesel.flatMap(v=>{
+    const h=(D.pembaharuan||[]).filter(p=>p.veselId===v.id);
+    return (h.length?h:[{tarikhMula:v.tarikhLesen,tarikhTamat:v.tarikhTamat,daerah:v.daerah,zon:v.zon,peralatan:v.peralatan}])
+      .map(p=>({...v,daerah:p.daerah,zon:p.zon,peralatan:p.peralatan,mula:String(p.tarikhMula||''),tamat:String(p.tarikhTamat||'')}));
+  });
+  // satu rekod bagi setiap vesel yang lesennya sah dalam tempoh
+  const sah=[...new Map(semua.filter(r=>r.mula&&r.tamat&&r.mula.slice(0,n)<=awalan&&r.tamat.slice(0,n)>=awalan).sort((a,b)=>a.tamat.localeCompare(b.tamat)).map(r=>[r.id,r])).values()];
+  const dikeluarkan=semua.filter(r=>r.mula.startsWith(awalan)),tamat=semua.filter(r=>r.tamat.startsWith(awalan));
+  const alat=sah.flatMap(r=>String(r.peralatan||'').split(',').map(a=>({alat:a.trim().toUpperCase()})).filter(a=>a.alat));
+  const bulanan=BULAN.map((b,i)=>{const k=`${y}-${String(i+1).padStart(2,'0')}`;return {b,k,m:semua.filter(r=>r.mula.startsWith(k)).length,t:semua.filter(r=>r.tamat.startsWith(k)).length}});
+  const maks=Math.max(1,...bulanan.flatMap(x=>[x.m,x.t]));
+  const dipilih=pilihBulan||awalan;
+  const senarai=[...dikeluarkan.map(r=>['Dikeluarkan / diperbaharui',r]),...tamat.map(r=>['Tamat',r])].filter(([,r])=>!pilihBulan||r.mula.startsWith(pilihBulan)||r.tamat.startsWith(pilihBulan));
+  const kpi=([ikon,warna,nilai,label])=>`<div class="panel kpi"><i style="background:${warna}22">${ikon}</i><div><b>${nilai}</b>${label}</div></div>`;
+  $('lap').innerHTML=
+    `<div class="hero"><div><small>Jabatan Perikanan Laut Sarawak</small><h3>Laporan ${tahunan?'Tahunan':'Bulanan'} Vesel</h3>${tajuk} · Wilayah: ${esc($('lw').value||'Keseluruhan')} · Daerah: ${esc($('ld').value||'Keseluruhan')}<br>Dijana ${new Date().toLocaleString('ms-MY')}</div></div>`+
+    '<div class="grid">'+[['🚤','#0a2e45',vesel.length,'Vesel berdaftar (semasa)'],['✅','#2a9d8f',sah.length,'Vesel berlesen sah'],['📝','#c89211',dikeluarkan.length,'Lesen dikeluarkan / diperbaharui'],['⛔','#e76f51',tamat.length,'Lesen tamat']].map(kpi).join('')+'</div>'+
+    `<div class="panel"><div class="carta-hdr"><h2>Trend ${y}</h2><span>🟨 dikeluarkan · 🟥 tamat · tekan bulan untuk butiran</span></div><div class="trend">${bulanan.map(x=>`<button type="button" data-bulan="${x.k}" class="${x.k===pilihBulan?'pilih':''}" title="${x.b}: ${x.m} dikeluarkan, ${x.t} tamat"><span><i style="height:${x.m/maks*100}%"></i><i class="t" style="height:${x.t/maks*100}%"></i></span>${x.b}<small>${x.m}/${x.t}</small></button>`).join('')}</div></div>`+
+    '<div class="grid-carta">'+cartaBar('Mengikut Daerah','Vesel',sah,'daerah')+cartaBar('Mengikut Zon','Vesel',sah,'zon')+cartaBar('Mengikut Peralatan','Vesel',alat,'alat')+cartaDonat('Jenis Kulit','Vesel',sah,'jenisKulit')+cartaDonat('Jenis Enjin','Vesel',sah,'jenisEnjin')+cartaDonat('Pemilikan','Vesel',sah,'statusPemilikan')+'</div>'+
+    '<div class="grid-carta">'+Object.keys(KUMPULAN_KK).map(j=>jadualKK(j,sah)).join('')+'</div>'+
+    `<div class="panel"><div class="carta-hdr"><h2>Senarai vesel · ${esc(dipilih)}</h2><span>${senarai.length} rekod</span></div><div class="wrap"><table><tr><th>No. Vesel</th><th>Daerah</th><th>Zon</th><th>Tarikh mula</th><th>Tarikh tamat</th><th>Kategori</th></tr>${senarai.map(([k,r])=>`<tr><td>${esc(r.noVesel)}</td><td>${esc(r.daerah||'-')}</td><td>${esc(r.zon||'-')}</td><td>${esc(r.mula||'-')}</td><td>${esc(r.tamat||'-')}</td><td>${k}</td></tr>`).join('')||'<tr><td colspan="6">Tiada rekod</td></tr>'}</table></div></div>`;
+}
+function cetakLaporan(){
+  document.body.classList.add('cetak-laporan');
+  window.onafterprint=()=>document.body.classList.remove('cetak-laporan');
+  print();
+}
+$('lap').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-bulan]');
+  if(!b)return;
+  pilihBulan=pilihBulan===b.dataset.bulan?null:b.dataset.bulan;
+  lukisLaporan();
+});
 function papar(d){
   try{
     D=d||{};
@@ -750,9 +839,10 @@ function tab(v){
   if(isAdminTab&&D&&D.peranan==='Admin')$('sub-admin').hidden=false;
   $('cetakan').innerHTML='';
   if(v==='v10')muatAudit();
+  if(v==='v11'&&D)sediaLaporan();
 }
 function logMasuk(e){e.preventDefault();const f=e.target;run('login',[f.nama.value,f.kata.value],t=>{token=t;f.reset();run('muat',[],d=>{f.hidden=true;$('app').hidden=false;tab('v1');papar(d)})})}
-function keSkrinMasuk(){token='';D=null;$('dw').innerHTML='';$('dd').innerHTML='';$('dth').innerHTML='';audit=[];$('ta').innerHTML='';$('info-pengguna').hidden=true;$('info-pengguna').innerHTML='';$('cetakan').innerHTML='';$('app').hidden=true;$('masuk').hidden=false}
+function keSkrinMasuk(){token='';D=null;$('lap').innerHTML='';$('lw').value='';$('ld').value='';$('dw').innerHTML='';$('dd').innerHTML='';$('dth').innerHTML='';audit=[];$('ta').innerHTML='';$('info-pengguna').hidden=true;$('info-pengguna').innerHTML='';$('cetakan').innerHTML='';$('app').hidden=true;$('masuk').hidden=false}
 function logKeluar(){
   google.script.run.withSuccessHandler(()=>{}).logKeluar(token);
   keSkrinMasuk();
