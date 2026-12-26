@@ -183,7 +183,7 @@ body:has(#masuk:not([hidden])) #msg:not(:empty){position:fixed;top:12px;left:50%
   <button onclick="logKeluar()">Log keluar</button>
 </nav>
 <main>
-<section id="v1"><h2>Dashboard</h2><div class="bar"><label style="flex:1">Wilayah<select id="dw" onchange="$('dd').value='';tapisDash()"></select></label><label style="flex:1">Daerah<select id="dd" onchange="tapisDash()"></select></label></div><div id="dash"></div></section>
+<section id="v1"><h2>Dashboard</h2><div class="bar"><label style="flex:1">Wilayah<select id="dw" onchange="$('dd').value='';tapisDash()"></select></label><label style="flex:1">Daerah<select id="dd" onchange="tapisDash()"></select></label><label style="flex:1">Tahun<select id="dth" onchange="tapisDash()"></select></label></div><div id="dash"></div></section>
 <section id="v2"><h2>Profil Nelayan</h2><div class="panel"><div class="bar"><input id="q" placeholder="Cari No. Vesel, nama, No. KP atau No. Siri" oninput="jadual()"><button type="button" onclick="borang()" style="white-space:nowrap">+ Daftar</button></div><div id="ringkas-vesel" class="ringkas-vesel" hidden></div><div class="wrap"><table id="t"></table></div></div><form id="f" class="panel borang" hidden onsubmit="hantar(event)"></form><div id="cetakan"></div></section>
 <section id="v8">
   <h2>Profil vesel</h2>
@@ -506,7 +506,16 @@ function tapisDash(){
   sd.innerHTML=k==='daerah'?`<option value="${esc(d)}">${esc(d||'-')}</option>`:'<option value="">Keseluruhan</option>'+[...new Set([...senaraiD,d].filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
   sd.value=d;sd.disabled=k==='daerah';
   const pilih=r=>dalam(r)&&(!d||r.daerah===d);
-  lukisDash(s.filter(pilih),v.filter(pilih));
+  // tempoh sah setiap rekod: sejarah pembaharuan, atau tarikh semasa jika tiada sejarah
+  const tempoh=(r,sejarah,kunci,m,t,mr,tr)=>{const h=(sejarah||[]).filter(x=>x[kunci]===r.id);return h.length?h.map(x=>[x[m],x[t]]):[[r[mr],r[tr]]]};
+  const tn=r=>tempoh(r,D.pembaharuanKad,'nelayanId','mula','tamat','mula','tamat');
+  const tv=r=>tempoh(r,D.pembaharuan,'veselId','tarikhMula','tarikhTamat','tarikhLesen','tarikhTamat');
+  const tahun=$('dth').value;
+  const semua=[...s.flatMap(tn),...v.flatMap(tv)].flat().filter(Boolean).map(x=>String(x).slice(0,4));
+  $('dth').innerHTML='<option value="">Semua tahun</option>'+[...new Set([...semua,tahun].filter(Boolean))].sort().reverse().map(y=>`<option>${esc(y)}</option>`).join('');
+  $('dth').value=tahun;
+  const sah=senarai=>!tahun||senarai.some(([m,t])=>(m||t)&&String(m||t).slice(0,4)<=tahun&&String(t||m).slice(0,4)>=tahun);
+  lukisDash(s.filter(r=>pilih(r)&&sah(tn(r))),v.filter(r=>pilih(r)&&sah(tv(r))));
 }
 function papar(d){
   try{
@@ -714,7 +723,7 @@ function tab(v){
   if(v==='v10')muatAudit();
 }
 function logMasuk(e){e.preventDefault();const f=e.target;run('login',[f.nama.value,f.kata.value],t=>{token=t;f.reset();run('muat',[],d=>{f.hidden=true;$('app').hidden=false;tab('v1');papar(d)})})}
-function keSkrinMasuk(){token='';D=null;$('dw').innerHTML='';$('dd').innerHTML='';audit=[];$('ta').innerHTML='';$('info-pengguna').hidden=true;$('info-pengguna').innerHTML='';$('cetakan').innerHTML='';$('app').hidden=true;$('masuk').hidden=false}
+function keSkrinMasuk(){token='';D=null;$('dw').innerHTML='';$('dd').innerHTML='';$('dth').innerHTML='';audit=[];$('ta').innerHTML='';$('info-pengguna').hidden=true;$('info-pengguna').innerHTML='';$('cetakan').innerHTML='';$('app').hidden=true;$('masuk').hidden=false}
 function logKeluar(){
   google.script.run.withSuccessHandler(()=>{}).logKeluar(token);
   keSkrinMasuk();
