@@ -459,30 +459,35 @@ function lukisDash(s,asal){
   const lesenDepan=vA.filter(r=>r.tarikhTamat&&r.tarikhTamat>=hari(0));
   const segera=lesenDepan.filter(r=>r.tarikhTamat<=hari(60)).sort((x,y)=>x.tarikhTamat.localeCompare(y.tarikhTamat));
   const jadualSegera=`<div class="panel"><div class="carta-hdr"><h2>Lesen akan tamat dalam 60 hari</h2><span>${segera.length} vesel</span></div>${segera.length?`<div class="wrap"><table><tr><th>No. Vesel</th><th>Pemilik</th><th>No. Lesen</th><th>Tarikh tamat</th></tr>${segera.map(r=>`<tr><td><b>${esc(r.noVesel)}</b></td><td>${esc(r.namaPemilik)}</td><td>${esc(r.noLesen||'-')}</td><td>${esc(r.tarikhTamat)}</td></tr>`).join('')}</table></div>`:'<div class="kosong-carta">Tiada lesen akan tamat dalam tempoh ini</div>'}</div>`;
+  const tajuk=(ikon,nama,nota)=>`<div class="tajuk-kat"><span>${ikon} ${nama}</span><small>${nota}</small></div>`;
+  const kumpul=senarai=>'<div class="grid">'+senarai.map(kpi).join('')+'</div>';
   $('dash').innerHTML=
     `<div class="hero"><div><small>Ringkasan semasa</small><h3>Nelayan &amp; Vesel</h3>${s.length} nelayan · ${v.length} vesel berdaftar<br>${kini.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}</div><div class="gelang-set">${gelang(peratus(a.length,s.length),'Kad aktif')}${gelang(peratus(vA.length,v.length),'Lesen aktif')}</div></div>`+
-    '<div class="grid">'+[
+    tajuk('👥','NELAYAN',`${s.length} rekod`)+
+    kumpul([
       ['👥','#0f6e7a',s.length,'Jumlah nelayan','Semua rekod'],
       ['✅','#2a9d8f',a.length,'Kad aktif','Sah untuk operasi'],
       ['⚠️','#e76f51',s.filter(r=>status(r)==='Tamat Tempoh').length,'Tamat tempoh','Perlu pembaharuan'],
-      ['⏳','#c89211',a.filter(r=>r.tamat<=hari(60)).length,'Tamat dalam 60 hari','Amaran awal'],
+      ['⏳','#c89211',a.filter(r=>r.tamat<=hari(60)).length,'Tamat dalam 60 hari','Amaran awal']])+
+    lajur('Kad akan tamat tempoh',a,'tamat')+
+    '<div class="grid-carta">'+
+      cartaBar('Nelayan mengikut Daerah','Nelayan',s,'daerah')+
+      cartaDonat('Mengikut Jantina','Nelayan',s,'jantina')+
+      cartaDonat('Mengikut Bangsa','Nelayan',s,'bangsa')+
+    '</div>'+
+    tajuk('🚤','VESEL',`${v.length} rekod`)+
+    kumpul([
       ['🚤','#0a2e45',v.length,'Jumlah vesel','Profil berdaftar'],
       ['📜','#2a9d8f',vA.length,'Lesen aktif','Beroperasi sah'],
       ['⏰','#c89211',segera.length,'Lesen tamat dalam 60 hari','Amaran awal'],
-      ['⛔','#e76f51',v.filter(r=>r.statusLesen==='Tamat Tempoh'||(r.tarikhTamat&&r.tarikhTamat<hari(0))).length,'Lesen tamat','Perlu semakan']
-    ].map(kpi).join('')+'</div>'+
-    '<div class="grid-carta">'+lajur('Kad akan tamat tempoh',a,'tamat')+lajur('Lesen akan tamat tempoh',lesenDepan,'tarikhTamat')+'</div>'+
+      ['⛔','#e76f51',v.filter(r=>r.statusLesen==='Tamat Tempoh'||(r.tarikhTamat&&r.tarikhTamat<hari(0))).length,'Lesen tamat','Perlu semakan']])+
+    lajur('Lesen akan tamat tempoh',lesenDepan,'tarikhTamat')+
     jadualSegera+
     '<div class="grid-carta">'+
-      cartaBar('Nelayan mengikut Daerah','Nelayan',s,'daerah')+
       cartaBar('Vesel mengikut Daerah','Vesel',v,'daerah')+
-    '</div>'+
-    '<div class="grid-carta">'+
-      cartaDonat('Mengikut Jantina','Komposisi',s,'jantina')+
-      cartaDonat('Mengikut Bangsa','Komposisi',s,'bangsa')+
       cartaBar('Mengikut Zon','Vesel',v,'zon')+
       cartaBar('Mengikut Peralatan','Vesel',alat,'alat')+
-      cartaDonat('Jenis Enjin','Jentera',v,'jenisEnjin')+
+      cartaDonat('Jenis Enjin','Vesel',v,'jenisEnjin')+
       cartaDonat('Pemilikan','Vesel',v,'statusPemilikan')+
     '</div>';
 }
