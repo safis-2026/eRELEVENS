@@ -120,6 +120,16 @@ body:has(#masuk:not([hidden])) #msg:not(:empty){position:fixed;top:12px;left:50%
 @media(max-width:860px){.safis{height:200px;min-height:0}}
 @media(prefers-reduced-motion:reduce){#safis{animation:none}}
 @media(max-width:720px){#app{grid-template-columns:1fr;padding:12px}nav{flex-direction:row;overflow-x:auto;white-space:nowrap;flex-wrap:wrap}.sub-nav{flex-direction:row;margin:0;padding:0;border:0}#info-pengguna{text-align:left}}
+#app{grid-template-columns:240px 1fr;max-width:1360px}
+#app nav{background:linear-gradient(180deg,#0a2e45,#061b2b);border:1px solid #c8921155;border-radius:20px;padding:14px 10px;box-shadow:0 14px 34px #0a2e4540;position:sticky;top:14px;gap:6px}
+#app nav button{display:flex;align-items:center;gap:12px;margin:0;color:#d5e6ee;border-radius:12px;padding:11px 14px;transition:background .2s,translate .2s}
+#app nav button:hover{background:#ffffff14;translate:3px}
+#app nav button.on{background:linear-gradient(135deg,#f6d77f,#c89211);color:#10202d}
+nav svg{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .sub-nav{border-left-color:#c8921166;margin:0 0 4px 24px}
+#app .sub-nav button{font-size:.88rem;padding:7px 12px}
+#app nav .keluar{margin-top:14px;color:#ffb4a2}
+@media(max-width:720px){#app{grid-template-columns:1fr}#app nav{position:static;flex-direction:row;flex-wrap:wrap}#app .sub-nav{order:9;width:100%;flex-direction:row;flex-wrap:wrap;margin:0;border:0}#app nav .keluar{margin-top:0}}
 @media print{
   body{background:#fff}
   body>*:not(#app),#app>header,#app>nav,#app main section:not(#v2),#v2>h2,#v2>.panel,#v2>#f,#msg{display:none!important}
@@ -166,11 +176,14 @@ body:has(#masuk:not([hidden])) #msg:not(:empty){position:fixed;top:12px;left:50%
 <footer><span>Hak Cipta Terpelihara © 2026 DBL</span><span>SARAWAK FISHERIES INFORMATION SYSTEM | versi 2.0</span></footer>
 </form>
 <div id="app" hidden>
-<nav>
-  <button data-tab="v1" onclick="tab('v1')">Dashboard</button>
-  <button data-tab="v2" onclick="tab('v2')">Profil Nelayan</button>
-  <button data-tab="v8" onclick="tab('v8')">Profil vesel</button>
-  <button id="na" data-tab="admin" onclick="toggleAdmin()">Admin</button>
+<nav aria-label="Menu utama">
+  <button data-tab="v1" onclick="tab('v1')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg><span>Dashboard</span></button>
+  <button data-tab="vesel" onclick="toggleVesel()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18l-3 6H6zM7 14V9h8l2 5M11 9V4M2 22q3-2 5 0t5 0 5 0 5 0"/></svg><span>Nelayan &amp; Vesel</span></button>
+  <div id="sub-vesel" class="sub-nav" hidden>
+    <button data-tab="v2" onclick="tab('v2')">Profil Nelayan</button>
+    <button data-tab="v8" onclick="tab('v8')">Profil Vesel</button>
+  </div>
+  <button id="na" data-tab="admin" onclick="toggleAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg><span>Admin</span></button>
   <div id="sub-admin" class="sub-nav" hidden>
     <button data-tab="v3" onclick="tab('v3')">Pendaftaran pengarah</button>
     <button data-tab="v7" onclick="tab('v7')">Senarai pengarah</button>
@@ -179,8 +192,8 @@ body:has(#masuk:not([hidden])) #msg:not(:empty){position:fixed;top:12px;left:50%
     <button data-tab="v9" onclick="tab('v9')">Daerah &amp; Pangkalan</button>
     <button data-tab="v10" onclick="tab('v10')">Jejak Audit</button>
   </div>
-  <button data-tab="v5" onclick="tab('v5')">Akaun saya</button>
-  <button onclick="logKeluar()">Log keluar</button>
+  <button data-tab="v5" onclick="tab('v5')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg><span>Akaun saya</span></button>
+  <button class="keluar" onclick="logKeluar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H9"/></svg><span>Log keluar</span></button>
 </nav>
 <main>
 <section id="v1"><h2>Dashboard</h2><div class="bar"><label style="flex:1">Wilayah<select id="dw" onchange="$('dd').value='';tapisDash()"></select></label><label style="flex:1">Daerah<select id="dd" onchange="tapisDash()"></select></label><label style="flex:1">Tahun<select id="dth" onchange="tapisDash()"></select></label></div><div id="dash"></div></section>
@@ -717,6 +730,11 @@ function jana(id,sebab){
     $('cetakan').scrollIntoView();
   });
 }
+function toggleVesel(){
+  const sub=$('sub-vesel');
+  sub.hidden=!sub.hidden;
+  if(!sub.hidden)tab('v2');
+}
 function toggleAdmin(){
   const sub=$('sub-admin');
   sub.hidden=!sub.hidden;
@@ -727,7 +745,7 @@ function tab(v){
   document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==v);
   document.querySelectorAll('nav button[data-tab]').forEach(b=>{
     const t=b.dataset.tab;
-    b.classList.toggle('on',t===v||(t==='admin'&&isAdminTab));
+    b.classList.toggle('on',t===v||(t==='admin'&&isAdminTab)||(t==='vesel'&&(v==='v2'||v==='v8')));
   });
   if(isAdminTab&&D&&D.peranan==='Admin')$('sub-admin').hidden=false;
   $('cetakan').innerHTML='';
